@@ -1,4 +1,4 @@
-# Expected macroblock modes for the interframes of inter_176x144/frame_{1..5}.vp8, from libvpx's decodemv.c logic.
+# Expected macroblock modes for the interframes of frames 1..5 of inter_176x144.ivf, from libvpx's decodemv.c logic.
 # frame mb ref mode mv_row mv_col [16 sub-MVs row,col for split]; ref 0 intra, 1 last, 2 golden, 3 altref; MVs in quarter pixels.
 1 0 1 new 0 8
 1 1 1 split -16 16 0,8 0,8 0,8 0,8 0,40 0,8 0,8 0,8 0,8 0,0 0,0 0,26 0,8 0,0 -16,24 -16,16

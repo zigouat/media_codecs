@@ -2,6 +2,7 @@ const std = @import("std");
 const BoolDecoder = @import("bool_codec.zig").Decoder;
 const tables = @import("tables.zig");
 const vp8 = @import("vp8.zig");
+const ivf = @import("ivf");
 const Macroblock = vp8.Macroblock;
 const ReferenceFrame = vp8.ReferenceFrame;
 const Probabilities = vp8.Probabilities;
@@ -822,8 +823,13 @@ test "interframe intra macroblocks" {
 
 test "interframe motion vectors match libvpx" {
     const dir = std.Io.Dir.cwd();
-    const modes = try dir.readFileAlloc(testing.io, "fixtures/vp8/inter_176x144/modes", testing.allocator, .unlimited);
+    const modes = try dir.readFileAlloc(testing.io, "fixtures/vp8/inter_176x144.modes", testing.allocator, .unlimited);
     defer testing.allocator.free(modes);
+    var file = try dir.openFile(testing.io, "fixtures/vp8/inter_176x144.ivf", .{});
+    defer file.close(testing.io);
+    var read_buf: [4096]u8 = undefined;
+    var file_reader = file.readerStreaming(testing.io, &read_buf);
+    var ivf_reader: ivf.Reader = try .init(&file_reader.interface);
 
     var probs = Probabilities.default;
     var lf_deltas: Header.LfAdjustments = .zero;
@@ -836,11 +842,11 @@ test "interframe motion vectors match libvpx" {
     var width: Dimension = undefined;
     var height: Dimension = undefined;
 
-    for (0..6) |frame_index| {
-        var path_buf: [64]u8 = undefined;
-        const path = try std.fmt.bufPrint(&path_buf, "fixtures/vp8/inter_176x144/frame_{d}.vp8", .{frame_index});
-        const data = try dir.readFileAlloc(testing.io, path, testing.allocator, .unlimited);
-        defer testing.allocator.free(data);
+    var frame_index: usize = 0;
+    while (try ivf_reader.next(testing.allocator)) |packet_| : (frame_index += 1) {
+        var packet = packet_;
+        defer packet.deinit(testing.allocator);
+        const data = packet.data;
 
         const old_probs = probs;
         var frame = try CompressedFrame.parse(data, &dec, &probs, &lf_deltas, &feature_data);
@@ -893,5 +899,6 @@ test "interframe motion vectors match libvpx" {
             }
         }
     }
+    try testing.expectEqual(6, frame_index);
     try testing.expectEqual(null, lines.next());
 }

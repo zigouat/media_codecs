@@ -104,7 +104,7 @@ pub fn decode(dec: *Decoder, input: []const u8) !?Frame.View {
 
     // Shared by all partitions: row r only reads what row r - 1 wrote.
     var above: [1024][9]bool = @splat(@splat(false));
-    var partition_decoders: [8]@import("partition_decoder.zig") = undefined;
+    var partition_decoders: [8]PartitionDecoder = undefined;
     for (partitions, 0..) |data, i| {
         partition_decoders[i] = .init(data, &factors, &dec.probs.coeff_probs, &above);
     }
