@@ -243,7 +243,7 @@ fn expectSequence(dec: *Decoder, sequence: []const u8, width: u32, height: u32) 
     // One line per shown frame: MD5 of the visible Y, U and V planes.
     const md5s = try dir.readFileAlloc(testing.io, try std.fmt.bufPrint(&path_buf, "fixtures/vp8/sequences/{s}.md5", .{sequence}), testing.allocator, .unlimited);
     defer testing.allocator.free(md5s);
-    var lines = std.mem.tokenizeScalar(u8, md5s, '\n');
+    var lines = std.mem.tokenizeAny(u8, md5s, "\r\n");
 
     var frame_index: usize = 0;
     while (try ivf_reader.next(testing.allocator)) |packet_| : (frame_index += 1) {

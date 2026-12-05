@@ -832,7 +832,7 @@ test "interframe motion vectors match libvpx" {
     var macroblocks: Macroblock.List = .empty;
     defer macroblocks.deinit(testing.allocator);
     try macroblocks.resize(testing.allocator, 99);
-    var lines = std.mem.tokenizeScalar(u8, modes, '\n');
+    var lines = std.mem.tokenizeAny(u8, modes, "\r\n");
     var width: Dimension = undefined;
     var height: Dimension = undefined;
 
